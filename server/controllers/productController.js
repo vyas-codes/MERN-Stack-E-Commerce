@@ -118,7 +118,7 @@ const deleteProduct = async (req, res) => {
 
         if (
             product.seller.toString() !== req.user.id &&
-            req.user.role !== 'admin'
+            req.user.role !== 'admin'//check weather the loggedin seller is prod owner or the admin
         ) {
             return res.status(403).json({
                 message: 'Unauthorized',

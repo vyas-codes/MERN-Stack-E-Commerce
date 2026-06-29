@@ -88,9 +88,15 @@ const login = async (req, res) => {
                 'refreshToken',
                 refreshToken,
                 {
-                    httpOnly:true,
-                    secure:false,
+                    httpOnly:true,//js cannot access the cookies, as blocked by the browser
+                
+                    secure:false,//if true, browser sends this to encrypted connections only 
+                    //we use false here because http://localhost:5000 is un-encrypted
                     sameSite:'lax',
+                    /*lax: same site requests, frontend calls the apis, third party links:alr logged in
+                    and you access the application through some link on say twitter, cookiw travels to 
+                    the application, third party hidden requests: if a website silently tries to make a 
+                    post req, sameSite:lax tells the user to block that cookie*/
                     maxAge:7*24*60*60*1000,
                 }
         );

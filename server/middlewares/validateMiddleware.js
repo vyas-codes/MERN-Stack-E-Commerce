@@ -4,7 +4,7 @@ const validateRequest = (schema) => {
     return (req,res,next) => {
         const {error,value}=schema.validate(req.body,{
             abortEarly:false,
-            stripUnknown:true
+            stripUnknown:true // remove unknown/unwanted parameters from incoming requests, for api security
         });
         if(error){
             const extractedError={};

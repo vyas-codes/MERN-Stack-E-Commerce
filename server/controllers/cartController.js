@@ -93,6 +93,9 @@ const viewCart = async (req, res) => {
             path: 'items.product',
             select: 'title description price stock category'
         });
+        /* Something like a join, the cart schema stores just Product_id and quantity
+        other info is stored in product.js, so we use populate to fetch from the path,other 
+        details*/
 
         if (!cart) {
             return res.status(404).json({
