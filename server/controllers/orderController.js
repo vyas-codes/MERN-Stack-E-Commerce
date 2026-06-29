@@ -1,82 +1,67 @@
-const Order= require('../models/Order');
-const Cart=require('../models/Cart');
-
-const placeOrder = async(req,res) => {
+const mongoose = require('mongoose');
+const Order = require('../models/Order');
+const Cart = require('../models/Cart');
+const placeOrder = async (req,res) => {
+    //mongodb creates a dedicated islolation for this connection(opens a private sandbox)
+    const session=  await mongoose.startSession();
     try{
-        //get cart
-        console.log('Order control hit');
-        const cart= await Cart.findOne({user:req.user.id}).populate({path:'items.product'});
-        //validate cart
-        if(!cart || cart.items.length==0){
-            return res.status(400).json({
-                message:'No cart exists/Cart empty. Create/add products to cart'
-            });
-        }
-        //check stock availability
-        for(const item of cart.items){
-            if(item.quantity > item.product.stock){
-                return res.status(400).json({
-                    message:`${item.product.title} is out of stock`
-                });
+        let order;
+        //handles low level handling for starting transaction,monitors codes  writes to db
+        await session.withTransaction(async()=> {
+            console.log("Order controller hit");
+            const cart= await Cart.findOne({user:req.user.id}).populate({path:'items.product'})
+            .session(session);//writes the changes to the sandbox
+            if(!cart || cart.items.length==0){
+                throw new Error('CART_EMPTY');
             }
-
-        } 
-        //calculate bill
-        const totalAmount = cart.items.reduce(
-            (sum, item) =>
-                sum + item.product.price * item.quantity,
-            0
-        );
-        //order snapshot
-        const orderItems = cart.items.map(item => ({
-            product: item.product._id,
-            title: item.product.title,
-            priceAtPurchase: item.product.price,
-            quantity: item.quantity
-        }));
-        //create order
-        //console.log(Order);
-        //console.log(typeof Order);
-        const order = await Order.create({
-            user: req.user.id,
-            items: orderItems,
-            totalAmount
-        });
-        //reduce stock
-        for(const item of cart.items){
-            item.product.stock-=item.quantity;
-            await item.product.save();
-        }
-        //clear cart
-        cart.items= [];
-        await cart.save();
+            for(const item of cart.items){
+                if(item.quantity > item.product.stock){
+                    throw new Error(`STOCK_SHORTAGE:${item.product.title}`);
+                }
+            }
+            const totalAmount = cart.items.reduce(
+                (sum, item) => sum + item.product.price * item.quantity,
+                0
+            );
+            const orderItems = cart.items.map(item => ({
+                product: item.product._id,
+                title: item.product.title,
+                priceAtPurchase: item.product.price,
+                quantity: item.quantity
+            }));
+            const createdOrders = await Order.create(
+                [{user:req.user.id,items:orderItems,totalAmount}],
+                {session}
+            );//create expects an array
+            order=createdOrders[0];//fetches the product/item detail createdOrders[1] is session info
+            for(const item of cart.items){
+                item.product.stock-=item.quantity;
+                await item.product.save({session});
+            }
+            cart.items=[];
+            await cart.save({session});
+        });//when the exec reaches here,i.e. completed success,commit message sent to mongodb/
+        //written to the disc instantly
         return res.status(200).json({
-            message: 'Order placed successfully',
+            message:'Order placed successfully',
             order
         })
     }catch(err){
-        console.error(err);
-        res.status(500).json({
-            message: 'Something went wrong'
-        });
-    }
-};
-const getAllOrders = async(req,res) => {
-    try{
-        const orders= await Order.find({user:req.user.id});
-        if(!orders){
-            return res.status(404).json({message:'No orders to show'});
+        if (err.message === 'CART_EMPTY') {
+            return res.status(400).json({ message: 'No cart exists/Cart empty.' });
         }
-        res.status(200).json({
-            orders,
-        });
-    }catch(err){
-        console.error(err);
-        res.status(500).json({
-            message: 'Something went wrong'
-        });
-    }
+        if (err.message.startsWith('STOCK_SHORTAGE:')) {
+            const title = err.message.split(':')[1];
+            return res.status(400).json({ message: `${title} is out of stock` });
+        }
+
+        console.error('Transaction Aborted! Database rolled back safely.', err);
+        return res.status(500).json({ message: 'Something went wrong' });
+    }finally{
+        await session.endSession();
+    } 
 }
+
 const getOrderById = async (req, res) => {
     try {
 
