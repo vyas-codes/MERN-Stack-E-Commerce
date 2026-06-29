@@ -19,6 +19,26 @@ const placeOrder = async (req,res) => {
                     throw new Error(`STOCK_SHORTAGE:${item.product.title}`);
                 }
             }
+            /*const updatedProduct = await Product.findOneAndUpdate(
+    {
+        _id: item.product._id,
+        stock: { $gte: item.quantity }
+    },
+    {
+        $inc: {
+            stock: -item.quantity 
+        }
+    },the combination of stock check and decrement operation is performed in the same atomic 
+    operation, so there is no read-write or write-write conflicts
+    {
+        new: true,
+        session
+    }
+);*/
+
+if (!updatedProduct) {
+    throw new Error(`STOCK_SHORTAGE:${item.product.title}`);
+}
             const totalAmount = cart.items.reduce(
                 (sum, item) => sum + item.product.price * item.quantity,
                 0
