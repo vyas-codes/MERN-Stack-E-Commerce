@@ -8,12 +8,13 @@ const cookieParser=require('cookie-parser');
 dotenv.config(); 
 
 const connectDB = require('./config/db');
+const {connectRedis, redisClient} =require('./config/redis');
 const app = express();
 const port = process.env.PORT || 8000;
 const router=express.Router();
 // 2. Now execute the database connection
 connectDB();
-
+connectRedis();
 app.use(cors(corsOptions));
 app.use(express.json());
 //app.use(mongoSanitize());
@@ -47,6 +48,11 @@ router.get('/test-cookie',(req,res)=>{
     })
     return res.status(200).json({message:'Logged in successfully'});
 })*/
+app.get('/redis-test', async(req,res) => {
+    await redisClient.set('name','Chinmay');
+    const value = await redisClient.get('name');
+    res.json(value);
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/users',require('./routes/userRoutes'));
 app.use('/api/products',require('./routes/productRoutes'));

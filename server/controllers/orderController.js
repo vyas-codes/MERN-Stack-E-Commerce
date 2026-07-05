@@ -29,7 +29,7 @@ const placeOrder = async (req,res) => {
             stock: -item.quantity 
         }
     },the combination of stock check and decrement operation is performed in the same atomic 
-    operation, so there is no read-write or write-write conflicts
+    operation, so there is no read-write or write-write
     {
         new: true,
         session
@@ -180,6 +180,15 @@ const updateOrderStatus = async (req, res) => {
         });
     }
 };
+const getAllOrders = async(req,res) => {
+    try{
+        const orders = await Order.find({});
+        return res.status(200).json({orders});
+    }catch(err){
+        console.log(err);
+        return res.status(500).json({message:'Something went wrong'});
+    }
+}
 module.exports= {
     placeOrder,
     getAllOrders,
