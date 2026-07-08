@@ -4,8 +4,13 @@ const createProduct = async(req,res) =>{
     try{
         const productData = {
             ...req.body,
+            seller:req.user.id,
+            image: req.file ? req.file.path : "",
         };
-        const product = await productService.createProduct(productData, req.user?.id);
+        console.log("Create product api hit");
+        console.log("The file recieved is : ",req.file);
+        console.log("The request recieved is : ",req.body);
+        const product = await productService.createProduct(productData);
         return res.status(201).json({
             message:'Product entry created successfully',
             product

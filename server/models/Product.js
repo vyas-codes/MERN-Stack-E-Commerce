@@ -1,3 +1,4 @@
+//const { string } = require('joi');
 const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema(
@@ -42,6 +43,16 @@ const productSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true,
+        },
+        image: {
+            url: {
+                type: String,
+                default: ""
+            },
+            publicId: {
+                type: String,
+                default: ""
+            }   
         },
     },
     {
