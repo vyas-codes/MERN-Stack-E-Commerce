@@ -1,4 +1,4 @@
-const express = require("express");
+/*const express = require("express");
 const cors = require("cors");
 const corsOptions=require('./config/corsOptions');
 const dotenv = require("dotenv"); // Fixed spelling to standard 'dotenv'
@@ -47,7 +47,7 @@ router.get('/test-cookie',(req,res)=>{
         maxAge=15*60*1000
     })
     return res.status(200).json({message:'Logged in successfully'});
-})*/
+})
 app.get('/redis-test', async(req,res) => {
     await redisClient.set('name','Chinmay');
     const value = await redisClient.get('name');
@@ -63,6 +63,26 @@ app.get("/", (req, res) => {
     res.send("Backend API is running");
 });
  
+app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
+});*/
+
+const dotenv = require("dotenv");
+
+// 1. Load env variables FIRST before any other local module executes
+dotenv.config();
+
+const connectDB = require("./config/db");
+const { connectRedis } = require("./config/redis");
+
+const app = require("./app");
+
+const port = process.env.PORT || 8000;
+
+// 2. Now execute the database connection
+connectDB();
+connectRedis();
+
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
 });

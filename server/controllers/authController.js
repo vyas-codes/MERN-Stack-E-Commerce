@@ -50,7 +50,7 @@ const login = async (req, res) => {
                 message: 'User not found',
             });
         }
-        console.log('User found');
+        //console.log('User found');
         const isMatch = await bcrypt.compare(
             password,
             existingUser.password

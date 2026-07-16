@@ -22,7 +22,7 @@ router.post('/test', (req,res)=>{
 //console.log('Routing it now..')
 router.post('/refresh',refreshAccessToken);
 router.post('/register',authLimiter,validateRequest(registerSchema),registerUser);
-console.log('The validateRequest is:',validateRequest);
+//console.log('The validateRequest is:',validateRequest);
 router.post('/login',login);
 router.post('/logout',logOut);
 router.get('/admin',protect,authorize('admin','seller'),(req,res)=>{

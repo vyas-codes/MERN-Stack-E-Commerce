@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const protect = async (req, res, next) => {
     try {
         let authHeader = req.headers.authorization;
-        console.log("🚀 Incoming request intercepted by protect middleware");
+        //console.log("🚀 Incoming request intercepted by protect middleware");
 
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
             return res.status(401).json({

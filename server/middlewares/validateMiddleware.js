@@ -1,6 +1,6 @@
 
 const validateRequest = (schema) => {
-    console.log('Validation middleware hit');
+    //console.log('Validation middleware hit');
     return (req,res,next) => {
         const {error,value}=schema.validate(req.body,{
             abortEarly:false,
