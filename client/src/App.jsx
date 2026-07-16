@@ -8,6 +8,7 @@ const EMPTY_PRODUCT = {
   price: '',
   category: '',
   stock: '',
+  image: null,
 };
 const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 const USER_ROLES = ['user', 'seller', 'admin'];
@@ -51,19 +52,37 @@ function App() {
   const isAdmin = role === 'admin';
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const googleToken = params.get('accessToken');
+    const oauthError = params.get('oauthError');
+
+    if (googleToken) {
+      setAccessToken(googleToken);
+      setActiveTab('shop');
+      showSuccess('Signed in with Google.');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (oauthError) {
+      showError(new Error('Google sign-in failed. Please try again.'));
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!accessToken) return;
     localStorage.setItem(TOKEN_KEY, accessToken);
     loadInitialData(accessToken, role);
   }, [accessToken, role]);
 
   async function request(path, options = {}) {
+    const { token, headers = {}, ...fetchOptions } = options;
+    const isFormData = fetchOptions.body instanceof FormData;
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
+      ...fetchOptions,
       credentials: 'include',
       headers: {
-        'Content-Type': 'application/json',
-        ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-        ...options.headers,
+        ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
       },
     });
 
@@ -92,8 +111,13 @@ function App() {
   }
 
   function updateProductField(event) {
-    const { name, value } = event.target;
-    setProductForm((current) => ({ ...current, [name]: value }));
+    const { files, name, type, value } = event.target;
+    const nextValue = type === 'file' ? files?.[0] || null : value;
+    setProductForm((current) => ({ ...current, [name]: nextValue }));
+  }
+
+  function startGoogleLogin() {
+    window.location.href = `${API_BASE_URL}/api/auth/google/login`;
   }
 
   async function loadInitialData(token, userRole) {
@@ -302,9 +326,19 @@ function App() {
 
   async function saveProduct(event) {
     event.preventDefault();
-    const payload = {
-      ...productForm,
+    const payload = new FormData();
+    payload.append('title', productForm.title);
+    payload.append('description', productForm.description);
+    payload.append('price', Number(productForm.price));
+    payload.append('category', productForm.category);
+    payload.append('stock', Number(productForm.stock));
+    if (productForm.image) payload.append('image', productForm.image);
+
+    const jsonPayload = {
+      title: productForm.title,
+      description: productForm.description,
       price: Number(productForm.price),
+      category: productForm.category,
       stock: Number(productForm.stock),
     };
     try {
@@ -312,14 +346,14 @@ function App() {
         await request(`/api/products/${editingProductId}`, {
           method: 'PATCH',
           ...authHeaders(),
-          body: JSON.stringify(payload),
+          body: JSON.stringify(jsonPayload),
         });
         showSuccess('Product updated.');
       } else {
         await request('/api/products/create', {
           method: 'POST',
           ...authHeaders(),
-          body: JSON.stringify(payload),
+          body: payload,
         });
         showSuccess('Product created.');
       }
@@ -339,6 +373,7 @@ function App() {
       price: product.price ?? '',
       category: product.category || '',
       stock: product.stock ?? '',
+      image: null,
     });
     setActiveTab('products');
   }
@@ -426,6 +461,14 @@ function App() {
             <button className="primary-button" disabled={isSubmitting} type="submit">
               {isSubmitting ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create account'}
             </button>
+            {mode === 'login' && (
+              <>
+                <div className="divider"><span>or</span></div>
+                <button className="google-button" type="button" onClick={startGoogleLogin}>
+                  Sign in with Google
+                </button>
+              </>
+            )}
           </form>
         </section>
       </main>
@@ -494,6 +537,7 @@ function App() {
             <div className="product-grid">
               {products.map((product) => (
                 <article className="product-card" key={product._id}>
+                  {product.image?.url && <img className="product-image" src={product.image.url} alt={product.title} />}
                   <div>
                     <p className="product-category">{product.category}</p>
                     <h3>{product.title}</h3>
@@ -592,6 +636,12 @@ function App() {
                 rows="3"
                 value={productForm.description}
               />
+              {!editingProductId && (
+                <label className="file-field">
+                  Product image
+                  <input accept="image/*" name="image" onChange={updateProductField} type="file" />
+                </label>
+              )}
               <div className="button-row form-actions">
                 <button className="primary-button compact" type="submit">
                   {editingProductId ? 'Update product' : 'Create product'}

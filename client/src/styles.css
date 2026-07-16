@@ -173,7 +173,8 @@ textarea:focus {
 .primary-button,
 .secondary-button,
 .ghost-button,
-.danger-button {
+.danger-button,
+.google-button {
   min-height: 42px;
   padding: 0 14px;
   border-radius: 7px;
@@ -198,7 +199,8 @@ textarea:focus {
 .primary-button.compact,
 .ghost-button,
 .secondary-button,
-.danger-button {
+.danger-button,
+.google-button {
   min-height: 38px;
 }
 
@@ -224,6 +226,30 @@ textarea:focus {
   color: #a51d2d;
   border-color: #f4b7bf;
   background: #fff0f2;
+}
+
+.google-button {
+  color: #172235;
+  border-color: #ced7e2;
+  background: #ffffff;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #697789;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.divider::before,
+.divider::after {
+  height: 1px;
+  flex: 1;
+  background: #d9e1ea;
+  content: "";
 }
 
 .notice {
@@ -306,6 +332,14 @@ textarea:focus {
   grid-column: 1 / -1;
 }
 
+.file-field {
+  grid-column: 1 / -1;
+}
+
+.file-field input {
+  padding: 9px 12px;
+}
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
@@ -319,6 +353,15 @@ textarea:focus {
   min-height: 250px;
   padding: 16px;
   box-shadow: none;
+}
+
+.product-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 14px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #edf2f7;
 }
 
 .product-card h3 {

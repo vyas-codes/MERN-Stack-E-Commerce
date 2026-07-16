@@ -16,6 +16,7 @@ const redirectToGoogle = (req,res) => {
 
 const googleCallback = async (req, res) => {
     try {
+        const clientUrl = process.env.CLIENT_URL || process.env.FRONTEND_URL || 'http://localhost:5173';
 
         const { code } = req.query;
 
@@ -104,19 +105,15 @@ const googleCallback = async (req, res) => {
             }
         );
 
-        return res.status(200).json({
-            message: 'Google login successful',
-            accessToken,
-            user
-        });
+        return res.redirect(`${clientUrl}/?accessToken=${encodeURIComponent(accessToken)}`);
 
     } catch (err) {
 
         console.error(err);
 
-        return res.status(500).json({
-            message: 'Something went wrong'
-        });
+        const clientUrl = process.env.CLIENT_URL || process.env.FRONTEND_URL || 'http://localhost:5173';
+
+        return res.redirect(`${clientUrl}/?oauthError=google`);
 
     }
 };

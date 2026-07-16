@@ -44,17 +44,24 @@ const createProduct = async(productData) => {
     console.log("Entered services");
     const localImagePath= productData.image;
     console.log("Local image path is",localImagePath);
-    const uploadImage = await cloudinary.uploader.upload(localImagePath,{
-        folder:"ecommerce-products"
-    });
-    console.log("Upload image is",uploadImage);
-    productData.image = {
-        url:uploadImage.secure_url,
-        publicId:uploadImage.public_id,
-    };
+    if(localImagePath){
+        const uploadImage = await cloudinary.uploader.upload(localImagePath,{
+            folder:"ecommerce-products"
+        });
+        console.log("Upload image is",uploadImage);
+        productData.image = {
+            url:uploadImage.secure_url,
+            publicId:uploadImage.public_id,
+        };
+    }
+    else{
+        delete productData.image;
+    }
 
     const product = await Product.create(productData);
-    await fs.unlink(localImagePath);
+    if(localImagePath){
+        await fs.unlink(localImagePath);
+    }
     console.log(product);
     await redisClient.del(PRODUCT_CACHE_KEY);
     return product;
