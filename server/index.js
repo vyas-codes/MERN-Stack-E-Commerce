@@ -82,7 +82,7 @@ const port = process.env.PORT || 8000;
 // 2. Now execute the database connection
 connectDB();
 connectRedis();
-
+console.log("Hot loading?")
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
 });

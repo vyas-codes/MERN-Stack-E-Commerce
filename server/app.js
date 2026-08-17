@@ -66,7 +66,7 @@ app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/carts", require("./routes/cartRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
 //app.use('/api/google',require('./routes/googleRoutes'));
-
+console.log("Hotloading?");
 app.get("/", (req, res) => {
     res.send("Backend API is running");
 });

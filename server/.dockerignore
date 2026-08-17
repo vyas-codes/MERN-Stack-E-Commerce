@@ -1,0 +1,8 @@
+node_modules
+.env
+.git
+.gitignore
+coverage
+logs
+uploads
+npm-debug.log

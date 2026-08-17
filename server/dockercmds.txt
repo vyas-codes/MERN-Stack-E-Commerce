@@ -1,0 +1,20 @@
+1) docker build -t ecommerce-backend .
+    build tells docker to build image; -t assigns tag(name) to the image; . meaning use cwd as build context
+2)docker images: shows the current images
+3) docker run -p 5000:5000 --name ecommerce-api ecommerce-backend
+    left port is machine port;right port is port inside container --name is the container name 
+4) docker compose config - parses the compose file and shows the resolved config, shows syntax error
+5) docker compose build : builds those images in services which have build instruction. We already
+had image of the backend so docker pulled it from the cache rather than rebuilding it. But it made
+the image of the frontend
+6) docker compose up: runs all the containers created in build command from the images, creates
+volumes, docker networks, assigns ip address to each of the container.
+7) docker compose up -d : starts all the containers in detatched mode(in background) and give the 
+terminal mode back
+8) docker compose down : stops and removes containers and virtual networks, leaving persistent 
+volumes and db.(network reomoved). containers removed
+9) docker compose start & stop: pause and resume the running of the container as they were networks
+not removed, containers not removed from the disc.
+10) docker info and docker ps to check if the docker engine is running
+11) docker compose exec backend: enters the backend controller 
+
