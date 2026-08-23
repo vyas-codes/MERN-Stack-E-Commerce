@@ -1,0 +1,13 @@
+We could directly host our Node.js/Express backend on the cloud without Nginx. Node.js is not necessarily "too heavy", but the Node application has to load its dependencies and handle the application/business logic, whereas Nginx is specifically optimized for handling web traffic, connections, reverse proxying, static files, etc.
+
+So Nginx can sit in front of our frontend and backend as the main entry point for incoming traffic. In our Docker architecture, the Nginx container will be spun up along with the frontend, backend and Redis containers through Docker Compose.
+
+Only the Nginx port will be publicly exposed to the internet. The frontend and backend ports can remain internal to the Docker network, and Nginx can communicate with them using their Docker Compose service names.
+
+Nginx can look at the incoming URL/request and forward it to the appropriate service. For example, requests for the frontend can go to the frontend container, while `/api` requests can be forwarded to the backend. If there are multiple backend instances, Nginx can distribute requests between them, so it can also work as a load balancer.
+
+Nginx can also be part of a setup designed for minimal-downtime deployments, where traffic is shifted between available backend instances. However, Nginx itself does not automatically keep an old Docker container running until a new one is ready; that depends on the deployment strategy, health checks, multiple instances, etc.
+
+Docker Compose and Nginx work together but have different responsibilities. Docker Compose creates and manages the containers, networks and volumes, while Nginx uses the Docker network to communicate with the frontend and backend containers and handles the incoming web traffic.
+
+So, in simple terms: **Docker Compose manages the infrastructure of our containers, while Nginx acts as the entry point and reverse proxy that receives web requests and forwards them to the appropriate application service.**
