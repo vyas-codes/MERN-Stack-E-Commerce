@@ -39,6 +39,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+        env:
+          JWT_ACCESS_SECRET: ${{secrets.JWT_ACCESS_SECRET}}
+          JWT_REFRESH_SECRET: ${{ secrets.JWT_REFRESH_SECRET }}
 #Overall workflow -
 # The backend CI pipeline gets triggered when the code is pushed to GitHub.
 # A Linux virtual machine is created, on which the code is downloaded.
