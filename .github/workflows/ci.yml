@@ -1,37 +1,40 @@
-#name which appears on github actions-tab
+# Name which appears on github actions-tab
 name: Backend CI
-#defines when the pipeline is triggered(runs).It runs whenever the code is pushed onto main branch/
-#pull request is opened against the main branch
+
+# Defines when the pipeline is triggered (runs). It runs whenever the code is pushed onto main branch /
+# pull request is opened against the main branch
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-#jobs are parts of the pipleline that run in isolation on its owner runner vm.a job runs on vm as it
+
+# Jobs are parts of the pipeline that run in isolation on its owner runner vm. A job runs on vm as it
 # needs security and isolation from other application so that any attack does not effect the pipeline
 jobs:
-  #defines a pipeline job named test
+  # Defines a pipeline job named test
   test:
-    #tells github to provide a temporary, clean ubuntu linux vm
+    # Tells github to provide a temporary, clean ubuntu linux vm
     runs-on: ubuntu-latest
 
     defaults:
-      #specifies that github that all run cmds should execute inside ./ server folder
+      # Specifies to github that all run cmds should execute inside ./server folder
       run:
         working-directory: ./server
 
     steps:
-      #download source code from github onto to vm container
+      # Download source code from github onto the vm container
       - name: Checkout repository
         uses: actions/checkout@v4
-        #sets up nodejs environment
+
+      # Sets up nodejs environment
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          #caches node_modules,to prevent redirecting
+          # Caches node_modules, to prevent re-downloading
           cache: npm
-          #redirects to package-lock to determine when cache needs invalidation.
+          # Redirects to package-lock to determine when cache needs invalidation.
           cache-dependency-path: server/package-lock.json
 
       - name: Install dependencies
@@ -40,9 +43,14 @@ jobs:
       - name: Run tests
         run: npm test
         env:
-          JWT_ACCESS_SECRET: ${{secrets.JWT_ACCESS_SECRET}}
+          JWT_ACCESS_SECRET: ${{ secrets.JWT_ACCESS_SECRET }}
           JWT_REFRESH_SECRET: ${{ secrets.JWT_REFRESH_SECRET }}
-#Overall workflow -
+
+      - name: Build Docker images
+        working-directory: .
+        run: docker compose -f docker-compose.prod.yml build
+
+# Overall workflow -
 # The backend CI pipeline gets triggered when the code is pushed to GitHub.
 # A Linux virtual machine is created, on which the code is downloaded.
 # Dependencies are installed, and then the test suite is run (rather than the actual application code).
