@@ -68,15 +68,23 @@ jobs:
 
       - name: Login to Docker Hub
         uses: docker/login-action@v3
+
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
+
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag Docker images
+        working-directory: .
+        run: |
+          docker tag vyas4codes/ecommerce-backend:prod-v1 vyas4codes/ecommerce-backend:${{ github.sha }}
+          docker tag vyas4codes/ecommerce-frontend:prod-v1 vyas4codes/ecommerce-frontend:${{ github.sha }}
 
       - name: Push Docker images
         working-directory: .
         run: |
-          docker push vyas4codes/ecommerce-backend:prod-v1
-          docker push vyas4codes/ecommerce-frontend:prod-v1
+          docker push vyas4codes/ecommerce-backend:${{ github.sha }}
+          docker push vyas4codes/ecommerce-frontend:${{ github.sha }}
 
 # Overall workflow -
 # The backend CI pipeline gets triggered when the code is pushed to GitHub.
